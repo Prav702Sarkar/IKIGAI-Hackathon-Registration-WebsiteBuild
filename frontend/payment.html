@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Payment - IKIGAI Hackathon</title>
+    <link rel="stylesheet" href="/styles/main.css">
+    <style>
+        .payment-container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .trust-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(123, 97, 255, 0.1), rgba(94, 231, 223, 0.1));
+            border-radius: 12px;
+        }
+
+        .trust-header h1 {
+            margin: 0 0 10px 0;
+            font-size: 2rem;
+            color: var(--primary-color);
+        }
+
+        .trust-badges {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .trust-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(123, 255, 159, 0.1);
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .participant-counter {
+            background: var(--panel-bg);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 30px;
+            border: 1px solid rgba(123, 97, 255, 0.3);
+        }
+
+        .participant-counter strong {
+            font-size: 2rem;
+            color: var(--primary-color);
+            display: block;
+        }
+
+        .payment-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .payment-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .payment-summary {
+            background: var(--panel-bg);
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid rgba(123, 97, 255, 0.2);
+        }
+
+        .payment-summary h3 {
+            margin-top: 0;
+            color: var(--primary-color);
+            border-bottom: 2px solid rgba(123, 97, 255, 0.3);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            font-size: 0.95rem;
+        }
+
+        .summary-row:last-child {
+            border-bottom: none;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid rgba(123, 97, 255, 0.3);
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #7b61ff;
+        }
+
+        .qr-section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .qr-section h3 {
+            margin-top: 0;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .qr-placeholder {
+            width: 250px;
+            height: 250px;
+            margin: 20px auto;
+            background: linear-gradient(135deg, #7b61ff, #5ee7df);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 600;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .upi-id {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-family: monospace;
+            font-size: 1.1rem;
+            color: #333;
+            font-weight: bold;
+            border: 2px dashed #7b61ff;
+            position: relative;
+        }
+
+        .copy-btn {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .copy-btn:hover {
+            background: #6951e0;
+        }
+
+        .payment-instructions {
+            background: var(--panel-bg);
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .payment-instructions h3 {
+            margin-top: 0;
+            color: var(--primary-color);
+        }
+
+        .instruction-step {
+            display: flex;
+            align-items: flex-start;
+            margin: 15px 0;
+            padding: 12px;
+            background: rgba(255,255,255,0.02);
+            border-radius: 8px;
+        }
+
+        .step-number {
+            background: var(--primary-color);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+
+        .upload-section {
+            background: var(--panel-bg);
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .upload-section h3 {
+            margin-top: 0;
+            color: var(--primary-color);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #ccc;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.05);
+            color: white;
+            font-size: 1rem;
+        }
+
+        .form-group input[type="file"] {
+            padding: 10px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #7b61ff, #5ee7df);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(123, 97, 255, 0.4);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .security-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .security-card {
+            background: rgba(123, 255, 159, 0.05);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid rgba(123, 255, 159, 0.2);
+            text-align: center;
+        }
+
+        .security-card .icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .security-card h4 {
+            margin: 10px 0;
+            color: var(--success-color);
+        }
+
+        .security-card p {
+            font-size: 0.9rem;
+            color: #999;
+            margin: 0;
+        }
+
+        .refund-policy {
+            background: rgba(255, 107, 107, 0.05);
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid var(--warning-color);
+            margin: 20px 0;
+        }
+
+        .refund-policy h4 {
+            margin-top: 0;
+            color: var(--warning-color);
+        }
+
+        .support-section {
+            background: var(--panel-bg);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .support-section h4 {
+            margin-top: 0;
+            color: var(--secondary-color);
+        }
+
+        .contact-info {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .verification-status {
+            background: rgba(94, 231, 223, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: center;
+            border: 1px solid rgba(94, 231, 223, 0.3);
+        }
+
+        #paymentStatus {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="payment-container">
+        <!-- Trust Header -->
+        <div class="trust-header">
+            <h1>🔐 Secure Payment Portal</h1>
+            <p style="color: #999; margin: 10px 0;">IKIGAI Hackathon 2025 - Official Registration</p>
+            <div class="trust-badges">
+                <div class="trust-badge">
+                    <span>✅</span> Verified UPI Channel
+                </div>
+                <div class="trust-badge">
+                    <span>⚡</span> Instant Confirmation
+                </div>
+                <div class="trust-badge">
+                    <span>🔒</span> Zero Data Storage
+                </div>
+                <div class="trust-badge">
+                    <span>✓</span> Manual Verification
+                </div>
+            </div>
+        </div>
+
+        <!-- Participant Counter -->
+        <div class="participant-counter">
+            <p style="margin: 0 0 10px 0; color: #999;">Participants Registered</p>
+            <strong id="participantCount">Loading...</strong>
+            <p style="margin: 10px 0 0 0; font-size: 0.9rem; color: #666;">Join the innovation revolution! 🚀</p>
+        </div>
+
+        <!-- Payment Grid -->
+        <div class="payment-grid">
+            <!-- Registration Summary -->
+            <div class="payment-summary">
+                <h3>📋 Registration Summary</h3>
+                <div class="summary-row">
+                    <span>Team Name:</span>
+                    <strong id="summaryTeamName">-</strong>
+                </div>
+                <div class="summary-row">
+                    <span>Team Lead:</span>
+                    <strong id="summaryLeadName">-</strong>
+                </div>
+                <div class="summary-row">
+                    <span>Email:</span>
+                    <strong id="summaryEmail" style="font-size: 0.85rem;">-</strong>
+                </div>
+                <div class="summary-row">
+                    <span>Team Size:</span>
+                    <strong id="summaryTeamSize">-</strong>
+                </div>
+                <div class="summary-row">
+                    <span>Fee per Member:</span>
+                    <strong>₹300</strong>
+                </div>
+                <div class="summary-row">
+                    <span>Total Amount:</span>
+                    <strong>₹<span id="totalPayment">0</span></strong>
+                </div>
+            </div>
+
+            <!-- QR Code Section -->
+            <div class="qr-section">
+                <h3 style="color: #333;">🎯 Official Payment QR Code</h3>
+                <div class="qr-placeholder" id="qrCodeContainer">
+                    <img src="/images/qr code.png" alt="UPI Payment QR Code" 
+                         style="width: 250px; height: 250px; border-radius: 12px; border: 3px solid #7b61ff; display: block; margin: 0 auto;">
+                </div>
+                <div class="upi-id" style="position: relative; margin-top: 15px;">
+                    9232992690@yapl
+                    <button class="copy-btn" onclick="copyUPI()">Copy</button>
+                </div>
+                <div style="margin-top: 10px; padding: 8px; background: #e3f2fd; border-radius: 6px; display: flex; align-items: center; justify-content: center; gap: 10px;">
+                    <span style="font-size: 10px; color: #333; font-weight: 600;">Scan to Pay ₹<span id="qrAmount">0</span></span>
+                    <span style="font-size: 10px; color: #666;">|</span>
+                    <span style="font-size: 10px; color: #666;">Official IKIGAI UPI</span>
+                </div>
+                <p style="color: #666; font-size: 0.9rem; margin-top: 15px;">
+                    💡 Use any UPI app: GPay, PhonePe, Paytm, etc.
+                </p>
+            </div>
+        </div>
+
+        <!-- Payment Instructions -->
+        <div class="payment-instructions">
+            <h3>📝 Payment Instructions</h3>
+            <div class="instruction-step">
+                <div class="step-number">1</div>
+                <div>
+                    <strong>Scan QR Code or Use UPI ID</strong><br>
+                    <span style="color: #999;">Open your preferred UPI app and scan the QR code above or enter the UPI ID manually.</span>
+                </div>
+            </div>
+            <div class="instruction-step">
+                <div class="step-number">2</div>
+                <div>
+                    <strong>Pay Exact Amount: ₹<span id="instructionAmount">0</span></strong><br>
+                    <span style="color: #999;">Ensure you pay the exact registration amount as shown in your summary.</span>
+                </div>
+            </div>
+            <div class="instruction-step">
+                <div class="step-number">3</div>
+                <div>
+                    <strong>Save Payment Screenshot</strong><br>
+                    <span style="color: #999;">Take a screenshot of the successful payment confirmation from your UPI app.</span>
+                </div>
+            </div>
+            <div class="instruction-step">
+                <div class="step-number">4</div>
+                <div>
+                    <strong>Submit Details Below</strong><br>
+                    <span style="color: #999;">Enter your UPI Transaction ID and upload the payment screenshot to complete verification.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upload Section -->
+        <div class="upload-section">
+            <h3>📤 Submit Payment Proof</h3>
+            <form id="paymentProofForm">
+                <div class="form-group">
+                    <label for="upiTransactionId">
+                        UPI Transaction ID / Reference Number *
+                        <span style="font-size: 0.85rem; color: #999; font-weight: normal;">
+                            (e.g., 123456789012)
+                        </span>
+                    </label>
+                    <input 
+                        type="text" 
+                        id="upiTransactionId" 
+                        placeholder="Enter 12-digit UPI Transaction ID"
+                        required
+                        pattern="[0-9]{12}"
+                        title="Please enter a valid 12-digit transaction ID"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="paymentScreenshot">
+                        Payment Screenshot *
+                        <span style="font-size: 0.85rem; color: #999; font-weight: normal;">
+                            (JPEG, PNG, or PDF - Max 5MB)
+                        </span>
+                    </label>
+                    <input 
+                        type="file" 
+                        id="paymentScreenshot" 
+                        accept="image/jpeg,image/png,image/jpg,application/pdf"
+                        required
+                    >
+                    <p style="font-size: 0.85rem; color: #ff6b6b; margin-top: 8px; font-weight: 600;">
+                        ⚠️ Screenshot upload is mandatory for payment verification.<br>
+                        💡 Please ensure the screenshot clearly shows the transaction ID and amount.
+                    </p>
+                </div>
+
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    ✓ Submit Payment for Verification
+                </button>
+            </form>
+
+            <div class="verification-status" style="display: none;" id="verificationInfo">
+                <p style="margin: 0; color: var(--secondary-color); font-weight: 600;">
+                    ⏳ Verification in Progress
+                </p>
+                <p style="margin: 10px 0 0 0; font-size: 0.9rem; color: #999;">
+                    Typical verification time: 1-5 minutes<br>
+                    Selected teams will be contacted manually
+                </p>
+            </div>
+
+            <div id="paymentStatus"></div>
+        </div>
+
+        <!-- Security Information -->
+        <div class="security-info">
+            <div class="security-card">
+                <div class="icon">🔐</div>
+                <h4>Dual Verification</h4>
+                <p>Every payment undergoes both automated system checks and manual team verification</p>
+            </div>
+            <div class="security-card">
+                <div class="icon">⚡</div>
+                <h4>Instant Access</h4>
+                <p>Auto-redirect to System Check within 1-5 minutes after successful verification</p>
+            </div>
+            <div class="security-card">
+                <div class="icon">📧</div>
+                <h4>Team Selection</h4>
+                <p>Selected teams will be contacted via email manually by our team</p>
+            </div>
+            <div class="security-card">
+                <div class="icon">🛡️</div>
+                <h4>Zero Storage</h4>
+                <p>No UPI credentials or card details are stored on our servers</p>
+            </div>
+        </div>
+
+        <!-- Refund Policy -->
+        <div class="refund-policy">
+            <h4>💰 Transparent Refund Policy</h4>
+            <p style="margin: 10px 0 0 0;">
+                <strong>Event Cancellation:</strong> Full refund processed within 24-48 hours<br>
+                <strong>Technical Issues:</strong> Immediate support and resolution<br>
+                <strong>Duplicate Payments:</strong> Refund initiated within 24 hours<br>
+                <br>
+                <em style="font-size: 0.9rem;">All refunds are processed to the original UPI account used for payment.</em>
+            </p>
+        </div>
+
+        <!-- Support Section -->
+        <div class="support-section">
+            <h4>💬 Need Help? We're Here!</h4>
+            <div class="contact-info">
+                <div class="contact-item">
+                    <span>📧</span>
+                    <a href="mailto:guideshoolinixikigai@gmail.com" style="color: var(--secondary-color);">
+                        guideshoolinixikigai@gmail.com
+                    </a>
+                </div>
+                <div class="contact-item">
+                    <span>📱</span>
+                    <a href="tel:+919876543210" style="color: var(--secondary-color);">
+                        +91 98765 43210
+                    </a>
+                </div>
+                <div class="contact-item">
+                    <span>⏰</span>
+                    <span style="color: #999;">Mon-Sun: 9 AM - 9 PM</span>
+                </div>
+            </div>
+            <p style="margin: 15px 0 0 0; font-size: 0.9rem; color: #666;">
+                Average response time: Under 30 minutes
+            </p>
+        </div>
+    </div>
+
+    <!-- QR Code Library - Not needed anymore since using static image -->
+    <!-- <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script> -->
+    <script>
+        // Update QR amount display (no need to generate QR anymore)
+        function updateQRAmount(amount) {
+            const qrAmountEl = document.getElementById('qrAmount');
+            if (qrAmountEl) {
+                qrAmountEl.textContent = amount;
+            }
+        }
+        
+        function copyUPI() {
+            const upiId = '9232992690@yapl';
+            navigator.clipboard.writeText(upiId).then(() => {
+                const btn = event.target;
+                const originalText = btn.textContent;
+                btn.textContent = 'Copied!';
+                btn.style.background = '#7bff9f';
+                btn.style.color = '#000';
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.style.background = '';
+                    btn.style.color = '';
+                }, 2000);
+            });
+        }
+
+        // Load participant count
+        async function loadParticipantCount() {
+            try {
+                const response = await fetch('/api/stats');
+                if (response.ok) {
+                    const data = await response.json();
+                    document.getElementById('participantCount').textContent = 
+                        (data.total_registrations || 0) + '+';
+                }
+            } catch (error) {
+                document.getElementById('participantCount').textContent = '100+';
+            }
+        }
+
+        loadParticipantCount();
+    </script>
+    <!-- Load payment.js AFTER defining generateUPIQRCode -->
+    <script src="/js/payment.js"></script>
+</body>
+</html>

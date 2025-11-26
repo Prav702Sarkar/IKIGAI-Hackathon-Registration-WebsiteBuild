@@ -1,0 +1,22 @@
+{
+  "backup_info": {
+    "timestamp": "20251117_152258",
+    "backup_type": "manual",
+    "database": "ikigai_hackathon",
+    "total_records": 6,
+    "created_at": "2025-11-17T15:22:58.665025"
+  },
+  "registrations": [
+    {
+      "id": 1,
+      "team_name": "CodeRunners",
+      "lead_name": "Praveen",
+      "lead_email": "praveenkrsarkar@gmail.com",
+      "team_size": 2,
+      "team_members": "Piyush",
+      "contact_phone": "",
+      "university": null,
+      "category": "student",
+      "idea_abstract": "",
+      "prototype_link": "",
+      "payment_amount": 

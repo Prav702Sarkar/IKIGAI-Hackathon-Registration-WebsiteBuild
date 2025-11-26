@@ -1,0 +1,1 @@
+payment_id,registration_id,transaction_id,amount,screenshot_path,verification_status,verification_confidence,extracted_amount,payment_date,verified_by,notes

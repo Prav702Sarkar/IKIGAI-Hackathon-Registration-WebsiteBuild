@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - IKIGAI Hackathon</title>
+    <link rel="stylesheet" href="/styles/main.css">
+    <style>
+        body {
+            background: #0a0a0a;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            color: #e0e0e0;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .admin-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .admin-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .admin-header h1 {
+            margin: 0 0 20px 0;
+            font-size: 28px;
+        }
+        
+        .admin-nav {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .nav-btn {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .nav-btn.active {
+            background: white;
+            color: #667eea;
+        }
+        
+        .tab-content {
+            display: none;
+            background: #1a1a1a;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+            border: 1px solid #333;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #2a2a2a 0%, #1f1f1f 100%);
+            padding: 25px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            border: 1px solid #333;
+            transition: all 0.3s;
+        }
+        
+        .stat-card:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+        
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            border-radius: 12px;
+        }
+        
+        .stat-content h3 {
+            margin: 0 0 8px 0;
+            font-size: 14px;
+            color: #999;
+        }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #e0e0e0;
+            margin: 0;
+        }
+        
+        .teams-table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+            background: #1a1a1a;
+            border-radius: 8px;
+        }
+        
+        .teams-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .teams-table th {
+            background: #2a2a2a;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #e0e0e0;
+            border-bottom: 2px solid #667eea;
+        }
+        
+        .teams-table td {
+            padding: 12px;
+            border-bottom: 1px solid #333;
+            color: #ccc;
+        }
+        
+        .teams-table tr:hover {
+            background: #252525;
+        }
+        
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .toolbar h2 {
+            margin: 0;
+            font-size: 24px;
+            color: #e0e0e0;
+        }
+        
+        .btn-primary {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <header class="admin-header">
+            <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
+                <img src="images/small_logo.png" alt="IKIGAI Logo" style="height: 50px; width: auto;">
+                <h1 style="margin: 0;">📊 IKIGAI Hackathon Admin Panel</h1>
+            </div>
+            <div class="admin-nav">
+                <button class="nav-btn active" data-tab="dashboard">Dashboard</button>
+                <button class="nav-btn" data-tab="all-teams">All Registrations</button>
+                <button class="nav-btn" data-tab="team-2">2-Member Teams</button>
+                <button class="nav-btn" data-tab="team-3">3-Member Teams</button>
+                <button class="nav-btn" data-tab="team-4">4-Member Teams</button>
+                <button class="nav-btn" data-tab="pending">Pending Payments</button>
+                <button class="nav-btn" data-tab="paid">Paid Successfully</button>
+                <button class="nav-btn" data-tab="failed">Failed Payments</button>
+            </div>
+        </header>
+
+        <!-- Dashboard Tab -->
+        <div class="tab-content active" id="dashboard-tab">
+            <h2 style="margin-bottom: 20px;">📈 Dashboard Overview</h2>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #667eea, #764ba2);">👥</div>
+                    <div class="stat-content">
+                        <h3>Total Registrations</h3>
+                        <p class="stat-value" id="total-registrations">0</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #f093fb, #f5576c);">💰</div>
+                    <div class="stat-content">
+                        <h3>Paid Registrations</h3>
+                        <p class="stat-value" id="paid-registrations">0</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #4facfe, #00f2fe);">📝</div>
+                    <div class="stat-content">
+                        <h3>Pending Payments</h3>
+                        <p class="stat-value" id="pending-payments">0</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #43e97b, #38f9d7);">💵</div>
+                    <div class="stat-content">
+                        <h3>Total Revenue</h3>
+                        <p class="stat-value" id="total-revenue">₹0</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- All Teams Tab -->
+        <div class="tab-content" id="all-teams-tab">
+            <div class="toolbar">
+                <h2>All Registered Teams</h2>
+                <button id="export-all" class="btn-primary">📥 Export CSV</button>
+            </div>
+            
+            <div class="teams-table-container">
+                <table class="teams-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Team Name</th>
+                            <th>Member 1 (Lead)</th>
+                            <th>Member 2</th>
+                            <th>Member 3</th>
+                            <th>Member 4</th>
+                            <th>University</th>
+                            <th>Team Size</th>
+                            <th>Idea Abstract</th>
+                            <th>Payment Status</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody id="all-teams-body">
+                        <tr>
+                            <td colspan="6" class="loading">Loading registrations...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 2-Member Teams Tab -->
+        <div class="tab-content" id="team-2-tab">
+            <div class="toolbar">
+                <h2>👥 2-Member Teams</h2>
+                <button id="export-team-2" class="btn-primary">📥 Export CSV</button>
+            </div>
+            
+            <div class="teams-table-container">
+                <table class="teams-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Team Name</th>
+                            <th>Lead Details</th>
+                            <th>University</th>
+                            <th>Member 2 Details</th>
+                            <th>Payment Status</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody id="team-2-body">
+                        <tr>
+                            <td colspan="7" class="loading">Loading 2-member teams...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 3-Member Teams Tab -->
+        <div class="tab-content" id="team-3-tab">
+            <div class="toolbar">
+                <h2>👥👤 3-Member Teams</h2>
+                <button id="export-team-3" class="btn-primary">📥 Export CSV</button>
+            </div>
+            
+            <div class="teams-table-container">
+                <table class="teams-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Team Name</th>
+                            <th>Lead Details</th>
+                            <th>University</th>
+                            <th>Member 2 Details</th>
+                            <th>Member 3 Details</th>
+                            <th>Payment Status</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody id="team-3-body">
+                        <tr>
+                            <td colspan="8" class="loading">Loading 3-member teams...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 4-Member Teams Tab -->
+        <div class="tab-content" id="team-4-tab">
+            <div class="toolbar">
+                <h2>👥👥 4-Member Teams</h2>
+                <button id="export-team-4" class="btn-primary">📥 Export CSV</button>
+            </div>
+            
+            <div class="teams-table-container">
+                <table class="teams-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Team Name</th>
+                            <th>Lead Details</th>
+                            <th>University</th>
+                            <th>Member 2 Details</th>
+                            <th>Member 3 Details</th>
+                            <th>Member 4 Details</th>
+                            <th>Payment Status</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody id="team-4-body">
+                        <tr>
+                            <td colspan="9" class="loading">Loading 4-member teams...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pending Payments Tab -->
+        <div class="tab-content" id="pending-tab">
+            <div class="toolbar">
+                <h2>Pending Payment Verifications</h2>
+                <button onclick="loadAllRegistrations()" class="btn-primary">🔄 Refresh</button>
+            </div>
+            
+            <div class="teams-table-container">
+                <table class="teams-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Team Name</th>
+                            <th>Member 1</th>
+                            <th>Member 2</th>
+                            <th>Member 3</th>
+                            <th>Member 4</th>
+                            <th>University</th>
+                            <th>Team Size</th>
+                            <th>Abstract</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Transaction ID & Screenshot</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pending-teams-body">
+                        <tr>
+                            <td colspan="7" class="loading">Loading pending payments...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Paid Successfully Tab -->
+        <div class="tab-content" id="paid-tab">
+            <div class="toolbar">
+                <h2>✅ Paid Successfully</h2>
+                <button id="export-paid" class="btn-primary">📥 Export CSV</button>
+            </div>
+            
+            <div class="teams-table-container">
+                <table class="teams-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Team Name</th>
+                            <th>Member 1</th>
+                            <th>Member 2</th>
+                            <th>Member 3</th>
+                            <th>Member 4</th>
+                            <th>University</th>
+                            <th>Team Size</th>
+                            <th>Abstract</th>
+                            <th>Amount</th>
+                            <th>Transaction ID</th>
+                            <th>Payment Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="paid-teams-body">
+                        <tr>
+                            <td colspan="8" class="loading">Loading paid registrations...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Failed Payments Tab -->
+        <div class="tab-content" id="failed-tab">
+            <div class="toolbar">
+                <h2>❌ Failed/Declined Payments</h2>
+                <button id="export-failed" class="btn-primary">📥 Export CSV</button>
+            </div>
+            
+            <div class="teams-table-container">
+                <table class="teams-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Lead Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>University</th>
+                            <th>Team Size</th>
+                            <th>Amount</th>
+                            <th>Transaction ID</th>
+                            <th>Reason</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="failed-teams-body">
+                        <tr>
+                            <td colspan="10" class="loading">Loading failed payments...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab switching
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                // Remove active from all
+                document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+                
+                // Add active to clicked
+                this.classList.add('active');
+                const tabId = this.getAttribute('data-tab') + '-tab';
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+        
+        // Debug: Test API connection on page load
+        window.addEventListener('DOMContentLoaded', function() {
+            console.log('🔍 Admin page loaded, testing API...');
+            
+            // Test dashboard stats API
+            fetch('/api/admin/dashboard-stats')
+                .then(response => {
+                    console.log('📊 Dashboard stats response:', response.status);
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('📊 Dashboard stats data:', data);
+                })
+                .catch(error => {
+                    console.error('❌ Dashboard stats error:', error);
+                });
+            
+            // Test registrations API
+            fetch('/api/admin/registrations')
+                .then(response => {
+                    console.log('📋 Registrations response:', response.status);
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('📋 Registrations data:', data);
+                    console.log('📋 Total registrations:', data.registrations?.length);
+                })
+                .catch(error => {
+                    console.error('❌ Registrations error:', error);
+                });
+        });
+    </script>
+    <script src="/js/admin.js"></script>
+</body>
+</html>

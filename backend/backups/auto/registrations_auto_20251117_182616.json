@@ -1,0 +1,43 @@
+{
+  "backup_info": {
+    "timestamp": "20251117_182616",
+    "backup_type": "auto",
+    "database": "ikigai_hackathon",
+    "total_records": 1,
+    "created_at": "2025-11-17T18:26:16.217050"
+  },
+  "registrations": [
+    {
+      "id": 8.0,
+      "team_name": "Codex",
+      "lead_name": "Sahil Bhatia",
+      "lead_email": "123ex@gmail.com",
+      "team_size": 2.0,
+      "member4_name": null,
+      "member4_email": null,
+      "member4_phone": null,
+      "member4_github": null,
+      "member3_name": null,
+      "member3_email": null,
+      "member3_phone": null,
+      "member3_github": null,
+      "member2_name": "Deepika",
+      "member2_email": "124ex@gmail.com",
+      "member2_phone": "2468902477",
+      "member2_github": "https://github.com/SumedhaZaware/SumedhaZaware",
+      "contact_phone": "2468902476",
+      "university": "Shoolini University",
+      "category": "student",
+      "idea_abstract": "Here’s a clean, professional 150–300 word abstract for your hackathon concept:\n\n---\n\n**Abstract**\n\nA hackathon is an intensive, collaborative event where innovators, developers, designers, and problem-solvers come together to build creative solutions within a limited timeframe. Unlike traditional competitions, hackathons emphasize rapid prototyping, teamwork, critical thinking, and the practical application of technical skills. Participants work in focused sprints to design, develop, and demonstrate projects that address real-world challenges, often integrating modern technologies such as AI, data science, cloud computing, cybersecurity, and full-stack development.\n\nThe purpose of organizing this hackathon is to create a platform where students and aspiring technologists can convert their ideas into functional prototypes, explore new concepts, and gain hands-on experience beyond the classroom. By bringing together individuals with diverse skill sets, the event fosters innovation, collaboration, and healthy competitive spirit. It also helps participants enhance their problem-solving abilities, build industry-relevant skills, and understand practical workflows used in professional tech environments.\n\nAdditionally, the hackathon aims to encourage creativity, spark entrepreneurial thinking, and promote teamwork by exposing participants to real-time decision-making and time-bound execution. Through mentorship sessions, peer learning, and project presentations, participants gain valuable insights and confidence to take their innovations further. Ultimately, the hackathon serves as a bridge between learning and application, empowering participants to showcase their talent, expand their network, and contribute to technological growth.\n\n---\n\nIf you want, I can also generate a more formal, creative, or theme-based abstract.",
+      "prototype_link": "",
+      "payment_amount": 600.0,
+      "payment_status": "pending_review",
+      "payment_id": "531919744186",
+      "payment_date": "2025-11-17T18:25:45",
+      "payment_screenshot": "payment_8_531919744186_20251117_182544.jpeg",
+      "manual_override": 0.0,
+      "decline_reason": null,
+      "registration_date": "2025-11-17T18:25:08"
+    }
+  ]
+}
